@@ -1,0 +1,15 @@
+PAYGUARD-3 v2 (Excel + Sheets, identical)
+WHEN: before paying suppliers. Eyeballing 1,500 rows at 3 sec each = 75 min; this flags repeats in seconds.
+LAYOUT row1: A Invoice | B Amount | C Date | D Verdict
+FORMULA paste in D2, fill down:
+=IF(A2="","",IF(OR(B2="",C2=""),"CHECK",IF(COUNTIFS($A$2:A2,A2,$B$2:B2,B2,$C$2:C2,C2)>1,"DUPE-DO NOT PAY","OK")))
+EXAMPLE
+INV-1042 | 1280 | 2026-12-02 -> OK
+INV-1043 | 640 | 2026-12-02 -> OK
+INV-1042 | 1280 | 2026-12-02 -> DUPE-DO NOT PAY
+INV-1044 | 1280 | 2026-12-02 -> OK (same amount, new invoice)
+INV-1045 | (blank) | 2026-12-03 -> CHECK
+(blank row) -> (blank)
+ADAPT legit split payment, same 3 keys? Add PO in E as 4th key: ,$E$2:E2,E2 in COUNTIFS.
+CHECKLIST text "$1,280" never matches 1280: store numbers. "INV-1042 " trailing space: TRIM on import. Text date vs real date: format C as date. New rows: fill D down; $ keeps start row 2. Sorting safe: first copy OK, later copies flag.
+Supplier paid once. Boss never asks why twice.
